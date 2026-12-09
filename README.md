@@ -84,8 +84,10 @@ Open:
 - Native Workbench Dashboard: <http://localhost:3000/workbench?view=dashboard>
 - SCO Workbench: <http://localhost:3000>
 - Management Portal: <http://localhost:52773/csp/sys/%25CSP.Portal.Home.zen>
+  <img width="3132" height="7372" alt="MondayControlTower" src="https://github.com/user-attachments/assets/22143783-02e1-4ef4-9d5d-b2c4171bb94b" />
 
 Re-running setup is safe: existing data rows, readings, and Issues are preserved; analytics definitions are rebuilt or updated. Stop the services with `docker compose down`. Named volumes preserve SCO and Workbench data.
+<img width="3456" height="2160" alt="workbench-dashboard" src="https://github.com/user-attachments/assets/ead703bc-970a-4541-aaf1-93c55fb5f84b" />
 
 ## Offline demonstration
 
