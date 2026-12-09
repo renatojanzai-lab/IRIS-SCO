@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Export generator="IRIS" version="26">
+  <Document name="controltower-backend.ZPM">
+    <Module>
+      <Name>controltower-backend</Name>
+      <Version>1.0.0</Version>
+      <Description>Control Tower backend for the SCO Holiday Rush contest.</Description>
+      <SourcesRoot>src</SourcesRoot>
+      <Resource Name="ControlTower.PKG" Directory="cls" />
+      <Invoke Class="ControlTower.Installer" Method="Install" Phase="Activate" When="After" CheckStatus="true" />
+    </Module>
+  </Document>
+</Export>

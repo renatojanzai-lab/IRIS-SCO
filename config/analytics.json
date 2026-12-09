@@ -1,0 +1,202 @@
+{
+  "cubes": [
+    {
+      "cubeName": "CTSupplierDelivery",
+      "displayName": "Control Tower Supplier Delivery",
+      "description": "Supplier shipment timeliness at the December 11, 2026 snapshot.",
+      "sourceClass": "SC.Data.SupplyShipment",
+      "dimensions": [
+        {
+          "name": "supplier",
+          "type": "data",
+          "hierarchies": [{"name": "H1", "levels": [{"name": "id", "sourceProperty": "supplierId", "factNumber": 2, "nullReplacement": "Unknown"}]}]
+        },
+        {
+          "name": "deliveryStatus",
+          "type": "data",
+          "hierarchies": [{"name": "H1", "levels": [{"name": "status", "sourceExpression": "##class(ControlTower.Rules).SupplierDeliveryStatus(%source.requestedTimeOfArrival,%source.deliveredDateTime)", "factNumber": 3, "nullReplacement": "Pending"}]}]
+        },
+        {
+          "name": "deliveryPopulation",
+          "type": "data",
+          "hierarchies": [{"name": "H1", "levels": [{"name": "status", "sourceExpression": "##class(ControlTower.Rules).SupplierDeliveryPopulation(%source.requestedTimeOfArrival,%source.deliveredDateTime)", "factNumber": 4, "nullReplacement": "Unrated"}]}]
+        }
+      ],
+      "measures": [
+        {"name": "shipmentCount", "displayName": "Shipments", "aggregate": "COUNT", "type": "integer", "factName": "shipmentCount", "factNumber": 1}
+      ]
+    },
+    {
+      "cubeName": "CTInventoryExpiry",
+      "displayName": "Control Tower Inventory Expiry",
+      "description": "Available stock and 45-day expiration risk.",
+      "sourceClass": "SC.Data.ProductInventory",
+      "dimensions": [
+        {
+          "name": "product",
+          "type": "data",
+          "hierarchies": [{"name": "H1", "levels": [{"name": "id", "sourceProperty": "productId", "factNumber": 2, "nullReplacement": "Unknown"}]}]
+        },
+        {
+          "name": "expiryStatus",
+          "type": "data",
+          "hierarchies": [{"name": "H1", "levels": [{"name": "status", "sourceExpression": "##class(ControlTower.Rules).ExpiryStatus(%source.expirationDate)", "factNumber": 3, "nullReplacement": "Unknown"}]}]
+        },
+        {
+          "name": "expiryRisk",
+          "type": "data",
+          "hierarchies": [{"name": "H1", "levels": [{"name": "status", "sourceExpression": "##class(ControlTower.Rules).ExpiryRiskStatus(%source.expirationDate)", "factNumber": 4, "nullReplacement": "Unknown"}]}]
+        },
+        {
+          "name": "stockPopulation",
+          "type": "data",
+          "hierarchies": [{"name": "H1", "levels": [{"name": "status", "sourceExpression": "##class(ControlTower.Rules).StockPopulation(%source.quantity,%source.quantityReserved)", "factNumber": 5, "nullReplacement": "Empty"}]}]
+        }
+      ],
+      "measures": [
+        {"name": "availableQuantity", "displayName": "Available Quantity", "sourceExpression": "%source.quantity-%source.quantityReserved", "aggregate": "SUM", "type": "number", "factName": "availableQuantity", "factNumber": 1}
+      ]
+    },
+    {
+      "cubeName": "CTLateSalesOrders",
+      "displayName": "Control Tower Late Sales Orders",
+      "description": "Unfinished customer orders past requested delivery at the snapshot.",
+      "sourceClass": "SC.Data.SalesOrder",
+      "dimensions": [
+        {
+          "name": "lateness",
+          "type": "data",
+          "hierarchies": [{"name": "H1", "levels": [{"name": "status", "sourceExpression": "##class(ControlTower.Rules).LateSalesOrderStatus(%source.orderStatus,%source.requestedDeliveryDate)", "factNumber": 2, "nullReplacement": "Current"}]}]
+        },
+        {
+          "name": "customer",
+          "type": "data",
+          "hierarchies": [{"name": "H1", "levels": [{"name": "id", "sourceProperty": "customerId", "factNumber": 3, "nullReplacement": "Unknown"}]}]
+        }
+      ],
+      "measures": [
+        {"name": "orderValue", "displayName": "Order Value", "sourceProperty": "orderValue", "aggregate": "SUM", "type": "number", "factName": "orderValue", "factNumber": 1}
+      ]
+    },
+    {
+      "cubeName": "CTProductRevenue",
+      "displayName": "Control Tower Product Revenue",
+      "description": "Sales order line revenue and units by product.",
+      "sourceClass": "SC.Data.SalesOrderLine",
+      "dimensions": [
+        {
+          "name": "product",
+          "type": "data",
+          "hierarchies": [{"name": "H1", "levels": [{"name": "id", "sourceProperty": "productId", "factNumber": 2, "nullReplacement": "Unknown"}]}]
+        }
+      ],
+      "measures": [
+        {"name": "revenue", "displayName": "Revenue", "sourceProperty": "value", "aggregate": "SUM", "type": "number", "factName": "revenue", "factNumber": 1},
+        {"name": "units", "displayName": "Units", "sourceProperty": "quantity", "aggregate": "SUM", "type": "number", "factName": "units", "factNumber": 2}
+      ]
+    },
+    {
+      "cubeName": "CTHumidity",
+      "displayName": "Control Tower Humidity",
+      "description": "Warehouse readings ingested by the Control Tower replay or Open-Meteo.",
+      "sourceClass": "ControlTower.HumidityReading",
+      "dimensions": [
+        {
+          "name": "zone",
+          "type": "data",
+          "hierarchies": [{"name": "H1", "levels": [{"name": "name", "sourceProperty": "zone", "factNumber": 2, "nullReplacement": "Unknown"}]}]
+        },
+        {
+          "name": "alertStatus",
+          "type": "data",
+          "hierarchies": [{"name": "H1", "levels": [{"name": "status", "sourceExpression": "##class(ControlTower.Rules).HumidityAlertStatus(%source.humidity)", "factNumber": 3, "nullReplacement": "Normal"}]}]
+        }
+      ],
+      "measures": [
+        {"name": "averageHumidity", "displayName": "Average Humidity", "sourceProperty": "humidity", "aggregate": "AVG", "type": "number", "factName": "humidity", "factNumber": 1}
+      ]
+    }
+  ],
+  "kpis": [
+    {
+      "name": "CTSupplierOnTime",
+      "label": "Supplier On-Time Delivery",
+      "description": "On-time arrived shipments divided by rated arrived shipments.",
+      "type": "DeepSee",
+      "baseObject": "SupplyShipment",
+      "status": "Active",
+      "issueKpi": false,
+      "deepseeKpiSpec": {
+        "namespace": "SC",
+        "cube": "CTSupplierDelivery",
+        "kpiMeasure": "%COUNT",
+        "valueType": "percentage",
+        "baseConditions": ["[deliveryPopulation].[H1].[status].&[Rated]"],
+        "kpiConditions": ["[deliveryPopulation].[H1].[status].&[Rated]", "[deliveryStatus].[H1].[status].&[OnTime]"],
+        "kpiDimensions": [{"name": "supplier", "label": "Supplier", "cubeDimension": "[supplier].[H1].[id]"}]
+      }
+    },
+    {
+      "name": "CTInventoryAtRisk",
+      "label": "Inventory At Risk",
+      "description": "Expired plus 45-day expiring available quantity over stocked available quantity.",
+      "type": "DeepSee",
+      "baseObject": "ProductInventory",
+      "status": "Active",
+      "issueKpi": false,
+      "deepseeKpiSpec": {
+        "namespace": "SC",
+        "cube": "CTInventoryExpiry",
+        "kpiMeasure": "availableQuantity",
+        "valueType": "percentage",
+        "baseConditions": ["[stockPopulation].[H1].[status].&[Stocked]"],
+        "kpiConditions": ["[stockPopulation].[H1].[status].&[Stocked]", "[expiryRisk].[H1].[status].&[AtRisk]"],
+        "kpiDimensions": [{"name": "product", "label": "Product", "cubeDimension": "[product].[H1].[id]"}]
+      }
+    },
+    {
+      "name": "CTLateSalesOrders",
+      "label": "Late Sales Orders",
+      "description": "Open or partially shipped orders past requested delivery.",
+      "type": "DeepSee",
+      "baseObject": "SalesOrder",
+      "status": "Active",
+      "issueKpi": false,
+      "deepseeKpiSpec": {
+        "namespace": "SC",
+        "cube": "CTLateSalesOrders",
+        "kpiMeasure": "%COUNT",
+        "valueType": "raw",
+        "kpiConditions": ["[lateness].[H1].[status].&[Late]"],
+        "kpiDimensions": [{"name": "customer", "label": "Customer", "cubeDimension": "[customer].[H1].[id]"}]
+      }
+    },
+    {
+      "name": "CTHumidityAlerts",
+      "label": "Humidity Alert Readings",
+      "description": "Ingested readings at or above the configured warning threshold.",
+      "type": "DeepSee",
+      "status": "Active",
+      "issueKpi": false,
+      "deepseeKpiSpec": {
+        "namespace": "SC",
+        "cube": "CTHumidity",
+        "kpiMeasure": "%COUNT",
+        "valueType": "raw",
+        "kpiConditions": ["[alertStatus].[H1].[status].&[Alert]"],
+        "kpiDimensions": [{"name": "zone", "label": "Warehouse Zone", "cubeDimension": "[zone].[H1].[name]"}]
+      }
+    }
+  ],
+  "dashboard": {
+    "schemaVersion": 1,
+    "tiles": [
+      {"id": "supplier-on-time", "kind": "chart", "title": "Supplier On-Time Delivery", "layout": {"w": 2, "h": 2}, "selection": {"source": "kpi", "kpi": "CTSupplierOnTime", "expandDimension": "supplier", "chartType": "bar"}},
+      {"id": "inventory-at-risk", "kind": "chart", "title": "Inventory At Risk", "layout": {"w": 1, "h": 1}, "selection": {"source": "kpi", "kpi": "CTInventoryAtRisk", "chartType": "bar"}},
+      {"id": "late-sales", "kind": "chart", "title": "Late Sales Orders", "layout": {"w": 1, "h": 1}, "selection": {"source": "kpi", "kpi": "CTLateSalesOrders", "expandDimension": "customer", "chartType": "bar"}},
+      {"id": "humidity-alerts", "kind": "chart", "title": "Humidity Alert Readings", "layout": {"w": 1, "h": 1}, "selection": {"source": "kpi", "kpi": "CTHumidityAlerts", "expandDimension": "zone", "chartType": "bar"}},
+      {"id": "revenue-by-product", "kind": "chart", "title": "Revenue By Product", "layout": {"w": 2, "h": 2}, "selection": {"source": "cube", "cube": "CTProductRevenue", "measures": ["revenue"], "dimensions": [{"name": "product", "role": "category"}], "chartType": "bar"}},
+      {"id": "inventory-by-expiry", "kind": "chart", "title": "Available Stock By Expiry Status", "layout": {"w": 2, "h": 2}, "selection": {"source": "cube", "cube": "CTInventoryExpiry", "measures": ["availableQuantity"], "dimensions": [{"name": "expiryStatus", "role": "category"}], "chartType": "bar"}}
+    ]
+  }
+}

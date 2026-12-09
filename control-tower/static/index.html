@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="A Monday morning operations console for supplier risk, inventory shelf life, sales recovery, and warehouse humidity.">
+  <title>CrunchCo Monday Control Tower</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to operations</a>
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 44 44" aria-hidden="true">
+        <path d="M7 35V20h8v15M18 35V9h8v26M29 35V15h8v20" fill="none" stroke="currentColor" stroke-width="3"/>
+        <path d="M5 38h34" fill="none" stroke="currentColor" stroke-width="2"/>
+      </svg>
+      <div>
+        <h1>CrunchCo Monday Control Tower</h1>
+        <p>First-shift decisions from one operational picture</p>
+      </div>
+    </div>
+    <nav class="top-links" aria-label="Related applications">
+      <a href="http://localhost:3000" target="_blank" rel="noreferrer">SCO Workbench</a>
+      <a href="http://localhost:3000/workbench?view=dashboard" target="_blank" rel="noreferrer">Native dashboard</a>
+    </nav>
+    <div id="connection-status" class="status-pill checking" role="status" aria-live="polite">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span id="connection-text">Checking service</span>
+    </div>
+  </header>
+
+  <main id="main-content" class="page-shell">
+    <section class="hero" aria-labelledby="hero-title">
+      <div>
+        <p class="eyebrow">MONDAY OPERATIONS BRIEF / WEEK 50</p>
+        <h2 id="hero-title">Make the first shift count.</h2>
+        <p class="hero-copy">Move from weekend signals to concrete recovery decisions before inventory, suppliers, and humidity become customer problems.</p>
+      </div>
+      <div class="snapshot-block">
+        <span class="snapshot-label">DATA SNAPSHOT</span>
+        <strong id="snapshot-date">Dec 11 2026</strong>
+        <span id="source-label">Connecting to data source</span>
+      </div>
+    </section>
+
+    <div id="offline-banner" class="offline-banner" hidden>
+      <strong>OFFLINE SNAPSHOT</strong>
+      <span>Deterministic local CSV calculations. This view does not verify a live SCO connection.</span>
+    </div>
+    <div id="service-error" class="notice error-notice" role="alert" hidden></div>
+
+    <section class="kpi-grid" aria-label="Monday key performance indicators" id="kpi-section" aria-busy="true">
+      <article class="kpi-card accent-teal">
+        <div class="kpi-heading"><span>Supplier on-time</span><span class="kpi-index">01</span></div>
+        <strong class="kpi-value" id="kpi-ontime">--</strong>
+        <p id="kpi-ontime-note">Waiting for delivered shipments</p>
+      </article>
+      <article class="kpi-card accent-amber">
+        <div class="kpi-heading"><span>45-day inventory risk</span><span class="kpi-index">02</span></div>
+        <strong class="kpi-value" id="kpi-expiring">--</strong>
+        <p id="kpi-expiring-note">Expired or expiring through Jan 25</p>
+      </article>
+      <article class="kpi-card accent-red">
+        <div class="kpi-heading"><span>Late sales orders</span><span class="kpi-index">03</span></div>
+        <strong class="kpi-value" id="kpi-late">--</strong>
+        <p id="kpi-late-note">Open and partially shipped demand</p>
+      </article>
+      <article class="kpi-card accent-violet">
+        <div class="kpi-heading"><span>Open humidity issues</span><span class="kpi-index">04</span></div>
+        <strong class="kpi-value" id="kpi-humidity">--</strong>
+        <p id="kpi-humidity-note">Replay readings to evaluate zones</p>
+      </article>
+    </section>
+
+    <div class="primary-grid">
+      <section class="panel action-panel" aria-labelledby="actions-title">
+        <div class="panel-header">
+          <div>
+            <p class="section-kicker">START HERE</p>
+            <h3 id="actions-title">Prioritized action queue</h3>
+          </div>
+          <span class="panel-meta" id="action-count">Loading</span>
+        </div>
+        <p class="panel-intro">Severity first, with a specific operational decision for every signal.</p>
+        <div id="action-list" class="action-list" aria-live="polite" aria-busy="true">
+          <div class="loading-state"><span class="loading-line"></span><span>Building the Monday queue from current data...</span></div>
+        </div>
+      </section>
+
+      <section class="panel lot-panel" aria-labelledby="lot-title">
+        <div class="panel-header">
+          <div>
+            <p class="section-kicker">FEFO WITH A SHIPPING FLOOR</p>
+            <h3 id="lot-title">Next-lot picker</h3>
+          </div>
+          <span class="rule-chip">21 days minimum</span>
+        </div>
+        <p class="panel-intro">Find the earliest positive-stock lot that can still ship on Jan 1 or later.</p>
+        <form id="lot-form" class="lot-form">
+          <div class="field-group">
+            <label for="lot-item">Item</label>
+            <input id="lot-item" name="item" value="PART003" required maxlength="40" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="field-group">
+            <label for="lot-location">Location</label>
+            <input id="lot-location" name="location" value="LOC-WARE-001" required maxlength="60" autocomplete="off" spellcheck="false">
+          </div>
+          <button class="button primary-button" id="lot-submit" type="submit">Find next lot</button>
+        </form>
+        <div id="lot-result" class="lot-result" aria-live="polite" aria-busy="false">
+          <div class="empty-state compact">Run the picker to see the selected lot and every skip reason.</div>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel supplier-panel" aria-labelledby="supplier-title">
+      <div class="panel-header supplier-heading">
+        <div>
+          <p class="section-kicker">DELIVERY PERFORMANCE</p>
+          <h3 id="supplier-title">Supplier risk table</h3>
+        </div>
+        <div class="field-group search-field">
+          <label for="supplier-search">Search suppliers</label>
+          <input id="supplier-search" type="search" placeholder="Name, ID, type, or reason" autocomplete="off">
+        </div>
+      </div>
+      <p class="panel-intro">Risk blends on-time delivery, late shipments, overdue purchase orders, and average lateness. Select a column to sort.</p>
+      <div class="table-wrap">
+        <table id="supplier-table">
+          <caption class="sr-only">Supplier delivery KPIs and calculated risk reasons</caption>
+          <thead>
+            <tr>
+              <th scope="col" data-field="name" aria-sort="none"><button type="button" data-sort="name">Supplier</button></th>
+              <th scope="col" data-field="onTimePercent" aria-sort="none"><button type="button" data-sort="onTimePercent">On-time</button></th>
+              <th scope="col" data-field="lateShipments" aria-sort="none"><button type="button" data-sort="lateShipments">Late shipments</button></th>
+              <th scope="col" data-field="overdueOrders" aria-sort="none"><button type="button" data-sort="overdueOrders">Overdue POs</button></th>
+              <th scope="col" data-field="averageLateHours" aria-sort="none"><button type="button" data-sort="averageLateHours">Avg late</button></th>
+              <th scope="col" data-field="risk" aria-sort="descending"><button type="button" data-sort="risk">Risk and reasons</button></th>
+            </tr>
+          </thead>
+          <tbody id="supplier-body">
+            <tr><td colspan="6" class="table-message">Calculating supplier KPIs...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div id="supplier-empty" class="empty-state" hidden>No suppliers match this search.</div>
+    </section>
+
+    <div class="secondary-grid">
+      <section class="panel humidity-panel" aria-labelledby="humidity-title">
+        <div class="panel-header humidity-heading">
+          <div>
+            <p class="section-kicker">WAREHOUSE CONDITIONS</p>
+            <h3 id="humidity-title">Humidity zone watch</h3>
+          </div>
+          <div class="button-row">
+            <button class="button secondary-button" id="replay-button" type="button">Replay dataset</button>
+            <button class="button primary-button" id="live-button" type="button">Read live</button>
+          </div>
+        </div>
+        <div class="humidity-subhead">
+          <p class="panel-intro">Warning at 80% RH. Critical at 90% RH. Replay is idempotent.</p>
+          <div class="field-group zone-field">
+            <label for="zone-select">Chart zone</label>
+            <select id="zone-select"><option value="All">All zones</option></select>
+          </div>
+        </div>
+        <div id="humidity-zones" class="zone-grid" aria-live="polite">
+          <div class="zone-card"><span>Awaiting readings</span><strong>--</strong><small>No replay has run</small></div>
+        </div>
+        <div class="chart-shell">
+          <div class="chart-legend" aria-hidden="true">
+            <span class="legend-dock">Dock</span><span class="legend-packing">Packing</span><span class="legend-mezzanine">Mezzanine</span>
+          </div>
+          <svg id="humidity-chart" viewBox="0 0 680 240" role="img" aria-labelledby="chart-title chart-desc">
+            <title id="chart-title">Warehouse humidity trend</title>
+            <desc id="chart-desc">Replay or read live data to populate the humidity chart.</desc>
+          </svg>
+        </div>
+        <div id="humidity-message" class="inline-message" role="status" aria-live="polite"></div>
+        <div class="issues-heading">
+          <h4>Humidity issues</h4>
+          <span id="issue-count">0 open</span>
+        </div>
+        <div id="issue-list" class="issue-list" aria-live="polite">
+          <div class="empty-state compact">Replay the custom dataset to create threshold-based issues.</div>
+        </div>
+      </section>
+
+      <section class="panel revenue-panel" aria-labelledby="revenue-title">
+        <div class="panel-header">
+          <div>
+            <p class="section-kicker">DEMAND VALUE</p>
+            <h3 id="revenue-title">Revenue by product</h3>
+          </div>
+          <span class="panel-meta" id="revenue-total">--</span>
+        </div>
+        <p class="panel-intro">Sales order line value aggregated across the full snapshot.</p>
+        <div id="revenue-list" class="revenue-list" aria-live="polite" aria-busy="true">
+          <div class="loading-state"><span class="loading-line"></span><span>Aggregating sales order lines...</span></div>
+        </div>
+      </section>
+    </div>
+
+    <details class="about-panel">
+      <summary>About this Monday workflow</summary>
+      <div class="about-content">
+        <div>
+          <h4>Recommended five-minute walkthrough</h4>
+          <ol>
+            <li>Start at the action queue. Confirm the highest-severity recovery decision, then use the supplier and lot sections to verify the evidence.</li>
+            <li>Search or sort supplier risk. On-time percentage uses delivered supply shipments; overdue POs use unfinished orders whose requested delivery is before the snapshot.</li>
+            <li>Find PART003 in the next-lot picker. Explain why expired, non-positive, and sub-21-day lots were skipped before the earliest shippable lot was selected.</li>
+            <li>Replay warehouse humidity. Review zone trends and threshold crossings, inspect open issues, then close a resolved issue with an audit comment.</li>
+            <li>Use revenue by product and late-order exposure to decide which customer recovery has the greatest commercial impact.</li>
+          </ol>
+        </div>
+        <div>
+          <h4>Calculation and trust boundaries</h4>
+          <p>Risk = min(100, (100 - onTimePercent) * 0.55 + min(lateShipments, 10) * 3 + min(overdueOrders, 10) * 4 + min(averageLateHours, 72) / 72 * 10).</p>
+          <p>Expiring inventory includes positive stock already expired or expiring before Jan 1, 2027. Late sales orders include Open and PartialShip statuses. Revenue includes active lines from non-cancelled sales orders.</p>
+          <p>In offline mode every metric is calculated from the official local CSV files, and humidity comes only from the custom replay CSV. Offline issue closures are in memory and reset on restart. In live mode the Python service proxies the same API contract to SCO with server-side credentials; the browser never receives those credentials.</p>
+        </div>
+      </div>
+    </details>
+  </main>
+
+  <footer class="footer">
+    <span>CrunchCo Distribution / Harrisburg regional warehouse</span>
+    <span>Python standard library / Zero external assets</span>
+  </footer>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

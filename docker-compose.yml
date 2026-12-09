@@ -1,0 +1,122 @@
+name: monday-control-tower
+
+services:
+  sco:
+    image: containers.intersystems.com/intersystems/supplychainorchestrator-community:2026.1-1.7.3
+    hostname: sco
+    ports:
+      - "${SCO_SUPERSERVER_PORT:-1972}:1972"
+    expose:
+      - "52773"
+    environment:
+      ISC_DATA_DIRECTORY: /external/dur
+    volumes:
+      - sco-data:/external/dur
+      - ./module.xml:/external/controltower/module.xml:ro
+      - ./src:/external/controltower/src:ro
+      - ./src:/external/controltower-src:ro
+      - ./data:/external/controltower-data:ro
+    restart: unless-stopped
+
+  webgateway:
+    image: containers.intersystems.com/intersystems/webgateway:2026.1
+    init: true
+    hostname: webgateway
+    ports:
+      - "${SCO_HOST_WEB_PORT:-52773}:80"
+    environment:
+      ISC_DATA_DIRECTORY: /webgateway-shared/durable
+      ISC_CSP_CONF_FILE: /webgateway-shared/CSP.conf
+      ISC_CSP_INI_FILE: /webgateway-shared/CSP.ini
+    volumes:
+      - ./sco-ce-setup/webgateway:/webgateway-shared
+    depends_on:
+      - sco
+    restart: unless-stopped
+
+  workbench:
+    build:
+      context: ./sco-workbench
+      dockerfile: Dockerfile
+    image: monday-control-tower-workbench:local
+    ports:
+      - "${WORKBENCH_HOST_PORT:-3000}:3000"
+    environment:
+      SCO_HOST: host.docker.internal
+      SCO_WEB_PORT: "52773"
+      SCO_SUPERSERVER_PORT: "1972"
+      SCO_NAMESPACE: ${SCO_NAMESPACE:-SC}
+      SCO_USER: ${SCO_USER:-SuperUser}
+      SCO_PASSWORD: ${SCO_PASSWORD:-SYS}
+      SAMPLE_DATA_DIR: /sample-data
+      SQLITE_PATH: /data/workbench.sqlite
+      PORT: "3000"
+      BIND_HOST: "0.0.0.0"
+      JDBC_LIB_DIR: /app/backend/jdbc-lib
+    volumes:
+      - workbench-data:/data
+      - ./dataset:/sample-data/CrunchCo:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - sco
+    restart: unless-stopped
+
+  installer:
+    image: python:3.11-alpine
+    working_dir: /workspace
+    volumes:
+      - ./:/workspace:ro
+    environment:
+      WORKBENCH_URL: http://workbench:3000
+      SCO_URL: http://webgateway
+      SCO_ATELIER_URL: http://host.docker.internal:52773
+      SCO_HOST: host.docker.internal
+      SCO_WEB_PORT: "52773"
+      SCO_SUPERSERVER_PORT: "1972"
+      SCO_NAMESPACE: ${SCO_NAMESPACE:-SC}
+      SCO_USER: ${SCO_USER:-SuperUser}
+      SCO_PASSWORD: ${SCO_PASSWORD:-SYS}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - sco
+      - webgateway
+      - workbench
+    command: ["python", "/workspace/install.py"]
+
+  control-tower:
+    build:
+      context: .
+      dockerfile: control-tower/Dockerfile
+    image: monday-control-tower:local
+    ports:
+      - "${CONTROL_TOWER_HOST_PORT:-8080}:8080"
+    environment:
+      CONTROL_TOWER_MODE: live
+      PORT: "8080"
+      SCO_URL: http://webgateway
+      SCO_NAMESPACE: ${SCO_NAMESPACE:-SC}
+      SCO_USER: ${SCO_USER:-SuperUser}
+      SCO_PASSWORD: ${SCO_PASSWORD:-SYS}
+    depends_on:
+      - sco
+      - webgateway
+    restart: unless-stopped
+
+  control-tower-offline:
+    profiles: ["offline"]
+    build:
+      context: .
+      dockerfile: control-tower/Dockerfile
+    image: monday-control-tower:local
+    ports:
+      - "${CONTROL_TOWER_HOST_PORT:-8080}:8080"
+    environment:
+      CONTROL_TOWER_MODE: offline
+      PORT: "8080"
+    restart: unless-stopped
+
+volumes:
+  sco-data:
+  workbench-data:
