@@ -1,0 +1,9 @@
+sco-workbench/
+sco-ce-setup/
+.env
+.DS_Store
+Thumbs.db
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.log
