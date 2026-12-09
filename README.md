@@ -107,7 +107,7 @@ py control-tower\server.py --mode offline --port 8080
 
 The offline service reads the official CSVs and the custom humidity CSV, computes the same business rules in memory, and displays a persistent `OFFLINE SNAPSHOT` banner. Live weather is deliberately disabled in this mode. Replay and Issue closure remain demonstrable without changing the source CSVs.
 
-## Five-minute demo script
+## 
 
 1. **Orientation:** Open the Control Tower and point out the snapshot, four KPIs, and the prioritized queue.
 2. **Supplier recovery:** Filter the highest-risk supplier and explain the on-time, late-shipment, overdue-PO, and average-lateness evidence.
@@ -264,13 +264,10 @@ The table records provided artifacts, not guaranteed points. InterSystems determ
 | Embedded Python | 3 | Supplier risk scoring and Open-Meteo weather retrieval. |
 | Docker deployment | 2 | Compose stack and Control Tower Dockerfile. |
 | IPM package | 2 | `module.xml` and setup-driven `zpm load`/Activate registration. |
-| Online Demo | 2 | Not claimed; no hosted demo is included. |
 | Community Idea | 4 | Not claimed; requires a separate community submission. |
-| SCO bug report | Up to 3 | Not claimed; no unverified platform bug is reported by this project. |
-| Survey | 1 | External action; not claimed. |
-| First community article | 2 | External publication; not claimed. |
-| Second community article | 1 | External publication; not claimed. |
-| Demo video | 3 | Five-minute script supplied above; recording/hosting still required. |
+| First community article | 2 |  |
+| Second community article | 1 |  |
+| Demo video | 3 | [Five-minute script supplied above; recording/hosting still required.](https://youtu.be/irIOo1mlP3A) |
 
 The repository addresses the dataset, BI, Embedded Python, Docker, and IPM engineering categories. Community, survey, hosted-demo, bug-report, article, and video points require their separate official submission steps.
 
