@@ -264,10 +264,10 @@ The table records provided artifacts, not guaranteed points. InterSystems determ
 | Embedded Python | 3 | Supplier risk scoring and Open-Meteo weather retrieval. |
 | Docker deployment | 2 | Compose stack and Control Tower Dockerfile. |
 | IPM package | 2 | `module.xml` and setup-driven `zpm load`/Activate registration. |
-| Community Idea | 4 | Not claimed; requires a separate community submission. |
+| Community Idea | 4 |  |
 | First community article | 2 |  |
 | Second community article | 1 |  |
-| Demo video | 3 | [Five-minute script supplied above; recording/hosting still required.](https://youtu.be/irIOo1mlP3A) |
+| Demo video | 3 | [DEMO video](https://youtu.be/irIOo1mlP3A) |
 
 The repository addresses the dataset, BI, Embedded Python, Docker, and IPM engineering categories. Community, survey, hosted-demo, bug-report, article, and video points require their separate official submission steps.
 
