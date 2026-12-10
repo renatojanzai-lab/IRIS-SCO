@@ -267,8 +267,8 @@ The table records provided artifacts, not guaranteed points. InterSystems determ
 | Embedded Python | 3 | Supplier risk scoring and Open-Meteo weather retrieval. |
 | Docker deployment | 2 | Compose stack and Control Tower Dockerfile. |
 | IPM package | 2 | `module.xml` and setup-driven `zpm load`/Activate registration. |
-| First community article | 2 |  |https://community.intersystems.com/post/monday-control-tower-turning-supply-chain-orchestrator-data-monday-morning-decision-cockpit
-| Second community article | 1 |  |https://community.intersystems.com/post/shipping-sco-application-reproducible-way-ipm-embedded-python-and-docker-compose-%E2%80%94-plus
+| First community article | 2 |  [First community article](https://community.intersystems.com/post/monday-control-tower-turning-supply-chain-orchestrator-data-monday-morning-decision-cockpit) |
+| Second community article | 1 | [Second community article](https://community.intersystems.com/post/shipping-sco-application-reproducible-way-ipm-embedded-python-and-docker-compose-%E2%80%94-plus) 
 | Demo video | 3 | [DEMO video](https://youtu.be/irIOo1mlP3A) |
 
 The repository addresses the dataset, BI, Embedded Python, Docker, and IPM engineering categories. Community, survey, hosted-demo, bug-report, article, and video points require their separate official submission steps.
