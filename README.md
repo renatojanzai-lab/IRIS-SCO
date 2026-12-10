@@ -77,6 +77,7 @@ The setup performs these steps without manual Workbench clicks:
 6. Builds five Cubes, upserts four Business KPIs, and saves the six-tile native Dashboard.
 7. Verifies the REST health endpoint, the deterministic PART003 lot result, and every native Dashboard tile through the real chart-data API.
 8. Starts the Control Tower.
+<img width="3200" height="2000" alt="control-tower" src="https://github.com/user-attachments/assets/c85f520e-1818-44c8-b00a-426dfdf87588" />
 
 Open:
 
