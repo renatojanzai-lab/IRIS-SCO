@@ -21,6 +21,27 @@ ensure_repo() {
   fi
 }
 
+set_superuser_password() {
+  # The community image ships SuperUser/SYS with ChangePassword set.
+  # Writing the same password leaves that flag set, so Atelier returns 401.
+  local deadline=$((SECONDS + 300))
+  local output=""
+  while [ "$SECONDS" -lt "$deadline" ]; do
+    output=$(
+      printf 'set p("Password")="%s"\nset p("ChangePassword")=0\nset p("PasswordNeverExpires")=1\nset sc=##class(Security.Users).Modify("SuperUser",.p)\nif '\''sc { write "PASSWORD_SETUP_FAILED ",$system.Status.GetErrorText(sc),! do $system.Process.Terminate($job,1) }\nwrite "PASSWORD_SETUP_OK",!\nhalt\n' \
+        "$SCO_PASSWORD" \
+        | docker compose exec -T sco iris session iris -U %SYS 2>&1
+    ) || true
+    if printf '%s\n' "$output" | grep -q 'PASSWORD_SETUP_OK'; then
+      return 0
+    fi
+    sleep 3
+  done
+  printf '%s\n' "$output" >&2
+  echo "SuperUser password setup failed" >&2
+  exit 1
+}
+
 ensure_repo "$CE_REPO" "$ROOT/sco-ce-setup"
 ensure_repo "$WORKBENCH_REPO" "$ROOT/sco-workbench"
 
@@ -34,13 +55,13 @@ docker volume create "$SCO_VOLUME" >/dev/null
 docker run --rm -v "$SCO_VOLUME:/external/dur" python:3.11-alpine chown -R 51773:51773 /external/dur
 
 echo "[1/4] Starting SCO, WebGateway, and Workbench"
-docker compose up -d --build sco webgateway workbench
+docker compose up -d --build --wait sco webgateway workbench
 
 echo "[2/4] Waiting for SCO services"
+set_superuser_password
 docker compose run --rm installer python /workspace/install.py --wait
 
-echo "[3/4] Preparing IPM, credentials, and Control Tower module"
-printf 'set p("Password")="%s" w ##class(Security.Users).Modify("SuperUser",.p)\nhalt\n' "$SCO_PASSWORD" | docker compose exec -T sco iris session iris -U %SYS
+echo "[3/4] Preparing IPM and Control Tower module"
 
 ZPM_FILE="$ROOT/zpm.xml"
 if [ ! -f "$ZPM_FILE" ]; then
