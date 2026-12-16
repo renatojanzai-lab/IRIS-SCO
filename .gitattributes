@@ -1,4 +1,0 @@
-* text=auto eol=lf
-setup.sh text eol=lf
-*.csv text eol=lf
-*.cls text eol=lf
